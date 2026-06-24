@@ -3,7 +3,9 @@ const DashboardPage = {
   render() {
     const user = Auth.getUser();
     const trees = Store.get('ft_trees') || [];
-    const myTrees = trees.filter(t => t.createdBy === user?.id || t.members?.some(m => m.id === user?.id) || Auth.isSuperAdmin());
+    const myTrees = Auth.getUserTrees();
+    const availableTrees = Auth.getAvailableTrees();
+    const pendingRequests = Auth.getPendingUsers();
     const t = k => I18n.t(k);
 
     UI.setTitle(t('nav.dashboard'));
@@ -26,8 +28,16 @@ const DashboardPage = {
           <div class="stat-value">${NotificationManager.getUnreadCount()}</div>
           <div class="stat-label">未读消息</div>
         </div>
+        ${Auth.isSuperAdmin() ? `
+        <div class="stat-card" onclick="Router.navigate('/admin/users')" style="cursor:pointer">
+          <div class="stat-value">${pendingRequests.length}</div>
+          <div class="stat-label">待审批用户</div>
+        </div>
+        ` : ''}
       </div>
 
+      ${Auth.isSuperAdmin() ? `
+      <!-- 管理员：创建族谱 -->
       <h3 style="margin-bottom:var(--sp-md)">我的族谱</h3>
       <div class="my-trees">
         <div class="tree-card tree-card-new" onclick="DashboardPage.createTree()">
@@ -47,10 +57,73 @@ const DashboardPage = {
           </div>
         `).join('')}
       </div>
+      ` : `
+      <!-- 普通用户：已加入的族谱 -->
+      <h3 style="margin-bottom:var(--sp-md)">我加入的族谱</h3>
+      <div class="my-trees">
+        ${myTrees.length === 0 ? `
+          <div class="empty-state">
+            <div class="empty-state-icon">🌳</div>
+            <div class="empty-state-text">您还没有加入任何族谱</div>
+          </div>
+        ` : myTrees.map(tree => `
+          <div class="tree-card" onclick="DashboardPage.openTree('${tree.id}')">
+            <div class="tree-card-title">${tree.name || tree.surname + '氏族谱'}</div>
+            <div class="tree-card-info">
+              <span>👥 ${tree.members?.length || 0}人</span>
+              <span>📅 ${UI.formatTime(tree.updatedAt || tree.createdAt)}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      ${availableTrees.length > 0 ? `
+      <h3 style="margin:var(--sp-xl) 0 var(--sp-md)">可加入的族谱</h3>
+      <div class="my-trees">
+        ${availableTrees.map(tree => `
+          <div class="tree-card">
+            <div class="tree-card-title">${tree.name || tree.surname + '氏族谱'}</div>
+            <div class="tree-card-info">
+              <span>👥 ${tree.members?.length || 0}人</span>
+              <span>📅 ${UI.formatTime(tree.updatedAt || tree.createdAt)}</span>
+            </div>
+            <div style="margin-top:var(--sp-sm)">
+              <button class="btn btn-primary btn-sm" onclick="DashboardPage.requestJoin('${tree.id}', '${tree.name || tree.surname + '氏族谱'}')">申请加入</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      ` : ''}
+      `}
+
+      ${Auth.isSuperAdmin() && pendingRequests.length > 0 ? `
+      <h3 style="margin:var(--sp-xl) 0 var(--sp-md)">待审批用户 (${pendingRequests.length})</h3>
+      <div class="card">
+        <div class="card-body">
+          ${pendingRequests.map(u => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-sm) 0;border-bottom:1px solid var(--border-light)">
+              <div>
+                <strong>${u.name}</strong>
+                <span style="color:var(--text-muted);font-size:0.85rem;margin-left:var(--sp-sm)">@${u.username}</span>
+                ${u.phone ? `<span style="color:var(--text-muted);font-size:0.85rem;margin-left:var(--sp-sm)">📞 ${u.phone}</span>` : ''}
+              </div>
+              <div style="display:flex;gap:var(--sp-sm)">
+                <button class="btn btn-primary btn-sm" onclick="DashboardPage.approveUser('${u.id}')">通过</button>
+                <button class="btn btn-danger btn-sm" onclick="DashboardPage.rejectUser('${u.id}')">拒绝</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      ` : ''}
     `);
   },
 
   createTree() {
+    if (!Auth.isSuperAdmin()) {
+      UI.toast('只有管理员才能创建族谱', 'warning');
+      return;
+    }
     UI.formModal({
       title: I18n.t('tree.new_tree'),
       fields: [
@@ -71,7 +144,7 @@ const DashboardPage = {
         Store.update('ft_trees', trees => {
           trees.push({
             id: Store.genId(), ...data,
-            members: [], permissions: [],
+            members: [], permissions: [], joinRequests: [],
             createdBy: user.id, createdAt: Date.now(), updatedAt: Date.now()
           });
         });
@@ -80,6 +153,31 @@ const DashboardPage = {
         this.render();
       }
     });
+  },
+
+  requestJoin(treeId, treeName) {
+    UI.confirm(`确定申请加入 "${treeName}" 吗？管理员审批后即可查看。`).then(ok => {
+      if (!ok) return;
+      const result = Auth.requestJoinTree(treeId);
+      if (result.success) {
+        UI.toast('申请已提交，请等待管理员审批', 'success');
+        this.render();
+      } else {
+        UI.toast(result.error, 'warning');
+      }
+    });
+  },
+
+  approveUser(userId) {
+    Auth.approveUser(userId);
+    UI.toast('已通过', 'success');
+    this.render();
+  },
+
+  rejectUser(userId) {
+    Auth.rejectUser(userId);
+    UI.toast('已拒绝', 'info');
+    this.render();
   },
 
   openTree(treeId) {

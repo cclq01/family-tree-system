@@ -1,9 +1,11 @@
 /* ==================== 响应式适配 ==================== */
 @media (max-width: 1024px) {
-  #sidebar { transform: translateX(-100%); width: var(--sidebar-width); }
+  #sidebar { transform: translateX(-100%); width: var(--sidebar-width) !important; transition: transform var(--transition-normal); }
   #sidebar.open { transform: translateX(0); }
+  #sidebar.collapsed { width: var(--sidebar-width) !important; transform: translateX(-100%); }
   #main-content { margin-left: 0 !important; }
   #mobile-menu-btn { display: flex; }
+  #sidebar-toggle { display: none; }
   .tree-container { height: calc(100vh - 140px); }
   .side-panel { width: 100%; }
   .chat-layout { flex-direction: column; }
@@ -25,4 +27,5 @@
   .auth-card { padding: var(--sp-lg); }
   .dashboard-welcome { padding: var(--sp-lg); }
   .modal-body { padding: var(--sp-md); }
+  .side-panel { width: 100% !important; }
 }

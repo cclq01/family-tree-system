@@ -121,7 +121,7 @@ const GenealogyTree = {
     const offsetY = -minY + padding;
 
     const t = this.transform;
-    const viewBox = `${-offsetX + t.x / t.scale} ${-offsetY + t.y / t.scale} ${svgW / t.scale} ${svgH / t.scale}`;
+    const viewBox = `${-offsetX - t.x / t.scale} ${-offsetY - t.y / t.scale} ${svgW / t.scale} ${svgH / t.scale}`;
 
     // 渲染连线
     const linksSvg = links.map(link => {
@@ -193,12 +193,12 @@ const GenealogyTree = {
     this.container.addEventListener('mousedown', e => {
       if (e.target.closest('.tree-node')) return;
       this.isDragging = true;
-      this.dragStart = { x: e.clientX - this.transform.x, y: e.clientY - this.transform.y };
+      this.dragStart = { x: e.clientX + this.transform.x, y: e.clientY + this.transform.y };
     });
     document.addEventListener('mousemove', e => {
       if (!this.isDragging) return;
-      this.transform.x = e.clientX - this.dragStart.x;
-      this.transform.y = e.clientY - this.dragStart.y;
+      this.transform.x = this.dragStart.x - e.clientX;
+      this.transform.y = this.dragStart.y - e.clientY;
       this.render();
     });
     document.addEventListener('mouseup', () => { this.isDragging = false; });
@@ -210,6 +210,26 @@ const GenealogyTree = {
       this.transform.scale = Math.max(0.2, Math.min(3, this.transform.scale * delta));
       this.render();
     }, { passive: false });
+
+    // 触摸拖拽支持
+    let touchStart = null;
+    this.container.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        const touch = e.touches[0];
+        if (e.target.closest('.tree-node')) return;
+        this.isDragging = true;
+        this.dragStart = { x: touch.clientX + this.transform.x, y: touch.clientY + this.transform.y };
+      }
+    }, { passive: true });
+    this.container.addEventListener('touchmove', e => {
+      if (!this.isDragging || e.touches.length !== 1) return;
+      e.preventDefault();
+      const touch = e.touches[0];
+      this.transform.x = this.dragStart.x - touch.clientX;
+      this.transform.y = this.dragStart.y - touch.clientY;
+      this.render();
+    }, { passive: false });
+    this.container.addEventListener('touchend', () => { this.isDragging = false; });
   },
 
   zoomIn() { this.transform.scale = Math.min(3, this.transform.scale * 1.2); this.render(); },

@@ -20,6 +20,7 @@ const App = {
     Router.register('/ai-tools', () => AIToolsPage.render());
     Router.register('/export', () => ExportPage.render());
     Router.register('/settings', () => SettingsPage.render());
+    Router.register('/admin/users', () => AdminUsersPage.render());
 
     // 绑定事件
     document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
@@ -27,6 +28,18 @@ const App = {
     });
     document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
       document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    // 点击导航项时关闭移动端侧边栏
+    document.getElementById('main-nav')?.addEventListener('click', (e) => {
+      if (e.target.closest('.nav-item')) {
+        document.getElementById('sidebar').classList.remove('open');
+      }
+    });
+
+    // 点击侧边栏外部关闭移动端侧边栏
+    document.getElementById('main-content')?.addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('open');
     });
     document.getElementById('btn-logout')?.addEventListener('click', () => {
       Auth.logout();

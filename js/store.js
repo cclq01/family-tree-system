@@ -6,7 +6,7 @@ const Store = {
   init() {
     if (!localStorage.getItem('ft_users')) {
       this.set('ft_users', [
-        { id: 'admin', username: 'admin', password: this._hash('admin123'), name: '超级管理员', role: 'super_admin', avatar: '👤', createdAt: Date.now() }
+        { id: 'admin', username: 'admin', password: this._hash('admin123'), name: '超级管理员', role: 'super_admin', status: 'approved', avatar: '👤', phone: '', address: '', bio: '', createdAt: Date.now() }
       ]);
     }
     if (!localStorage.getItem('ft_trees')) this.set('ft_trees', []);

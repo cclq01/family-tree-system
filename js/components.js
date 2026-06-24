@@ -112,6 +112,9 @@ const UI = {
         { route: '/export', icon: '📦', label: t('nav.export') },
         { route: '/settings', icon: '⚙️', label: t('nav.settings') },
       ]},
+      ...(Auth.isSuperAdmin() ? [{ key: 'admin', items: [
+        { route: '/admin/users', icon: '👥', label: '用户管理' },
+      ]}] : []),
     ];
 
     nav.innerHTML = groups.map(g => `

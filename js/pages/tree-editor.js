@@ -10,6 +10,14 @@ const TreeEditorPage = {
     const tree = trees.find(t => t.id === this.treeId);
     if (!tree) { Router.navigate('/dashboard'); return; }
 
+    // 检查权限 - 非管理员需要是成员才能访问
+    const user = Auth.getUser();
+    if (!Auth.isSuperAdmin() && tree.createdBy !== user?.id && !tree.members?.some(m => m.userId === user?.id)) {
+      UI.toast('您没有权限访问此族谱', 'error');
+      Router.navigate('/dashboard');
+      return;
+    }
+
     Store.set('ft_current_tree', this.treeId);
     UI.setTitle(tree.name || tree.surname + '氏族谱');
     UI.render(`
@@ -40,6 +48,49 @@ const TreeEditorPage = {
     const canvas = document.getElementById('tree-canvas');
     GenealogyTree.init(canvas, this.treeId);
     GenealogyTree.onNodeSelect = id => this.onNodeSelect(id);
+
+    // 显示加入申请（管理员可见）
+    this.renderJoinRequests();
+  },
+
+  renderJoinRequests() {
+    if (!Auth.isSuperAdmin()) return;
+    const requests = Auth.getTreeJoinRequests(this.treeId);
+    if (requests.length === 0) return;
+    const container = document.getElementById('page-container');
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.marginBottom = 'var(--sp-md)';
+    div.innerHTML = `
+      <div class="card-header"><h3>加入申请 (${requests.length})</h3></div>
+      <div class="card-body">
+        ${requests.map(r => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-sm) 0;border-bottom:1px solid var(--border-light)">
+            <div>
+              <strong>${r.userName}</strong>
+              <span style="color:var(--text-muted);font-size:0.85rem;margin-left:var(--sp-sm)">${UI.formatTime(r.requestedAt)}</span>
+            </div>
+            <div style="display:flex;gap:var(--sp-sm)">
+              <button class="btn btn-primary btn-sm" onclick="TreeEditorPage.approveJoin('${r.userId}')">通过</button>
+              <button class="btn btn-danger btn-sm" onclick="TreeEditorPage.rejectJoin('${r.userId}')">拒绝</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.insertBefore(div, container.firstChild);
+  },
+
+  approveJoin(userId) {
+    Auth.approveJoinRequest(this.treeId, userId);
+    UI.toast('已通过', 'success');
+    this.render({ id: this.treeId });
+  },
+
+  rejectJoin(userId) {
+    Auth.rejectJoinRequest(this.treeId, userId);
+    UI.toast('已拒绝', 'info');
+    this.render({ id: this.treeId });
   },
 
   onNodeSelect(id) {
