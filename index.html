@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>族谱管理系统</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- 登录/注册页 -->
+  <div id="page-auth" class="page"></div>
+  <!-- 主应用壳 -->
+  <div id="app-shell" class="hidden">
+    <!-- 侧边导航 -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <h2 class="brand">族谱系统</h2>
+        <button id="sidebar-toggle" class="icon-btn" aria-label="收起菜单">☰</button>
+      </div>
+      <nav id="main-nav"></nav>
+      <div class="sidebar-footer">
+        <div id="user-badge"></div>
+        <button id="btn-logout" class="btn btn-text">退出登录</button>
+      </div>
+    </aside>
+    <!-- 主内容区 -->
+    <main id="main-content">
+      <header id="top-bar">
+        <button id="mobile-menu-btn" class="icon-btn">☰</button>
+        <h1 id="page-title"></h1>
+        <div id="top-bar-actions"></div>
+      </header>
+      <div id="page-container"></div>
+    </main>
+  </div>
+  <!-- 全局模态框 -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-box"></div>
+  </div>
+  <!-- Toast通知 -->
+  <div id="toast-container"></div>
+
+  <!-- JS模块加载 -->
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/modules/genealogy-tree.js"></script>
+  <script src="js/modules/version.js"></script>
+  <script src="js/modules/social.js"></script>
+  <script src="js/modules/culture.js"></script>
+  <script src="js/modules/ai.js"></script>
+  <script src="js/modules/export.js"></script>
+  <script src="js/pages/auth-page.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/tree-editor.js"></script>
+  <script src="js/pages/permissions.js"></script>
+  <script src="js/pages/versions.js"></script>
+  <script src="js/pages/moments.js"></script>
+  <script src="js/pages/chat.js"></script>
+  <script src="js/pages/activities.js"></script>
+  <script src="js/pages/memorial.js"></script>
+  <script src="js/pages/honors.js"></script>
+  <script src="js/pages/ai-tools.js"></script>
+  <script src="js/pages/export-page.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
